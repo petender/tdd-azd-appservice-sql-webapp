@@ -17,6 +17,10 @@ When installing AZD, the above the following tools will be installed on your mac
 - [Bicep CLI](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/install)
 
 You need Owner or Contributor access permissions to an Azure Subscription to deploy the scenario.
+Install Azure CLI and the .NET 10 SDK, and sign in to both `az` and `azd` with
+the same Microsoft Entra user and subscription. The user must be able to
+configure the SQL server and read the App Service managed identity in Entra ID.
+The deployment machine must be able to reach Azure SQL on port 1433.
 
 ## 🚀 Deploying the scenario in 4 steps
 
@@ -35,20 +39,31 @@ cd appservice-sql-webapp
 3. Next, run azd init to initialize the deployment.
 
 ```shell
-azd init -t appservice-sql-webapp
+azd init -t petender/tdd-azd-appservice-sql-webapp
 ```
 
-4. Last, run azd up to trigger an actual deployment.
+4. Set the public IPv4 address that Azure SQL sees for your deployment machine,
+then run azd up.
 
 ```shell
+azd env set AZURE_SQL_ADMIN_IP YOUR_PUBLIC_IPV4
 azd up
 ```
+
+Replace `YOUR_PUBLIC_IPV4` with the address Azure SQL sees. The post-provision hook temporarily allows this address, creates the App
+Service's database user and roles, and removes the temporary rule. Rerun
+`azd provision` after the App Service outbound IPs change. Existing SQL access
+may be disrupted while the original broad Azure-services firewall rule is removed.
+Enabling Key Vault purge protection is irreversible and can delay reuse of a
+vault name after deleting the environment. The initial EF migration is intended
+for a new database; existing databases with manually created tables require a
+reviewed migration plan before upgrading.
 
 ⏩ Note: you can delete the deployed scenario from the Azure Portal, or by running `azd down` from within the initiated folder.
 
 ## What is the demo scenario about?
 
-This scenario deploys a PaaS web application for a logistics company. An Azure App Service hosts a .NET 10 web application that provides CRUD operations for managing shipments, warehouses, and drivers. Azure SQL Database (Basic tier) stores the logistics data. Key Vault secures connection strings, Application Insights provides telemetry, and all resources send diagnostics to a Log Analytics Workspace. The entire architecture is serverless PaaS — no VMs, no IaaS.
+This scenario deploys a PaaS web application for a logistics company. An Azure App Service hosts a .NET 10 web application that provides CRUD operations for managing shipments, warehouses, and drivers. Azure SQL Database (Basic tier) stores the logistics data. Key Vault is deployed for secret storage; the app uses a passwordless managed-identity SQL connection, Application Insights provides telemetry, and all resources send diagnostics to a Log Analytics Workspace. The entire architecture is serverless PaaS — no VMs, no IaaS.
 
 ## 📋 Project Summary
 

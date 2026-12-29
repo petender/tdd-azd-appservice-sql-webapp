@@ -1,6 +1,6 @@
 // ============================================================================
 // Key Vault Module — Secure secret storage with RBAC authorization
-// Stores the SQL connection string; App Service retrieves via Key Vault reference.
+// Optional secret storage; the SQL connection string uses managed identity.
 // ============================================================================
 
 @description('Key Vault name (max 24 chars)')
@@ -12,9 +12,6 @@ param location string
 @description('Resource tags')
 param tags object
 
-@description('SQL connection string to store as a secret')
-@secure()
-param sqlConnectionString string
 
 @description('Log Analytics workspace resource ID for diagnostic settings')
 param logAnalyticsWorkspaceResourceId string
@@ -30,16 +27,10 @@ module keyVault 'br/public:avm/res/key-vault/vault:0.11.0' = {
     location: location
     tags: tags
     enableRbacAuthorization: true
-    enablePurgeProtection: false
+    enablePurgeProtection: true
     enableSoftDelete: true
     softDeleteRetentionInDays: 7
     sku: 'standard'
-    secrets: [
-      {
-        name: 'sql-connection-string'
-        value: sqlConnectionString
-      }
-    ]
     diagnosticSettings: [
       {
         workspaceResourceId: logAnalyticsWorkspaceResourceId
@@ -67,5 +58,3 @@ output resourceName string = keyVault.outputs.name
 @description('Key Vault URI')
 output vaultUri string = keyVault.outputs.uri
 
-@description('SQL connection string secret URI (versioned)')
-output sqlConnectionStringSecretUri string = '${keyVault.outputs.uri}secrets/sql-connection-string'

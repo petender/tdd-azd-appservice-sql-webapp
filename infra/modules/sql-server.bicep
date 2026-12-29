@@ -53,13 +53,6 @@ module sqlServer 'br/public:avm/res/sql/server:0.10.0' = {
         zoneRedundant: false
       }
     ]
-    firewallRules: [
-      {
-        name: 'AllowAllAzureServices'
-        startIpAddress: '0.0.0.0'
-        endIpAddress: '0.0.0.0'
-      }
-    ]
   }
 }
 

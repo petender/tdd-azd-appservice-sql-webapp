@@ -43,10 +43,6 @@ var sqlDatabaseName = 'sqldb-${projectName}-${environment}'
 var appServicePlanName = 'asp-${projectName}-${environment}'
 var appServiceName = 'app-${projectName}-${environment}-${take(uniqueSuffix, 4)}'
 
-// Role definition IDs
-var keyVaultAdminRoleId = '00482a5a-887f-4fb3-b363-3b7fe8e74483'
-var keyVaultSecretsUserRoleId = '4633458b-17de-408a-b874-0445c86b69e6'
-
 // SQL connection string using Entra ID Managed Identity auth
 var sqlConnectionString = 'Server=tcp:${sqlServerName}${az.environment().suffixes.sqlServerHostname},1433;Initial Catalog=${sqlDatabaseName};Authentication=Active Directory Managed Identity;Encrypt=True;TrustServerCertificate=False;'
 
@@ -74,7 +70,6 @@ module keyVault 'modules/key-vault.bicep' = {
     name: kvName
     location: location
     tags: tags
-    sqlConnectionString: sqlConnectionString
     logAnalyticsWorkspaceResourceId: monitoring.outputs.logAnalyticsResourceId
   }
 }
@@ -107,48 +102,8 @@ module appService 'modules/app-service.bicep' = {
     location: location
     tags: tags
     appInsightsConnectionString: monitoring.outputs.appInsightsConnectionString
-    sqlConnectionSecretUri: keyVault.outputs.sqlConnectionStringSecretUri
+    sqlConnectionString: sqlConnectionString
     logAnalyticsWorkspaceResourceId: monitoring.outputs.logAnalyticsResourceId
-  }
-}
-
-// ============================================================================
-// Role Assignments — App Service MI → Key Vault Secrets User
-// ============================================================================
-
-resource kv 'Microsoft.KeyVault/vaults@2023-07-01' existing = {
-  name: kvName
-}
-
-resource appServiceKvSecretsUser 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
-  name: guid(kv.id, appServiceName, keyVaultSecretsUserRoleId)
-  scope: kv
-  dependsOn: [keyVault, appService]
-  properties: {
-    roleDefinitionId: subscriptionResourceId(
-      'Microsoft.Authorization/roleDefinitions',
-      keyVaultSecretsUserRoleId
-    )
-    principalId: appService.outputs.principalId
-    principalType: 'ServicePrincipal'
-  }
-}
-
-// ============================================================================
-// Deployer Data Plane Access — Key Vault Administrator
-// ============================================================================
-
-resource deployerKvAdmin 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (!empty(principalId)) {
-  name: guid(kv.id, principalId, keyVaultAdminRoleId)
-  scope: kv
-  dependsOn: [keyVault]
-  properties: {
-    roleDefinitionId: subscriptionResourceId(
-      'Microsoft.Authorization/roleDefinitions',
-      keyVaultAdminRoleId
-    )
-    principalId: principalId
-    principalType: 'User'
   }
 }
 
@@ -183,5 +138,23 @@ output resourceGroupName string = resourceGroup().name
 @description('App Service principal ID (for post-deploy SQL user creation)')
 output appServicePrincipalId string = appService.outputs.principalId
 
+@description('App Service name for deployment hooks')
+output AZURE_APP_SERVICE_NAME string = appService.outputs.resourceName
+
+@description('SQL logical server name for deployment hooks')
+output AZURE_SQL_SERVER_NAME string = sqlServer.outputs.resourceName
+
 @description('Webapp endpoint for azd')
 output AZURE_WEBAPP_URL string = 'https://${appService.outputs.defaultHostname}'
+
+@description('SQL database name for deployment hooks')
+output AZURE_SQL_DATABASE_NAME string = sqlServer.outputs.sqlDatabaseName
+
+@description('SQL server FQDN for deployment hooks')
+output AZURE_SQL_SERVER_FQDN string = sqlServer.outputs.sqlServerFqdn
+
+@description('App Service identity object ID for deployment hooks')
+output AZURE_APP_SERVICE_PRINCIPAL_ID string = appService.outputs.principalId
+
+@description('SQL Entra administrator object ID for deployment hooks')
+output AZURE_SQL_ADMIN_OBJECT_ID string = principalId
