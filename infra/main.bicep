@@ -43,8 +43,6 @@ var sqlDatabaseName = 'sqldb-${projectName}-${environment}'
 var appServicePlanName = 'asp-${projectName}-${environment}'
 var appServiceName = 'app-${projectName}-${environment}-${take(uniqueSuffix, 4)}'
 
-// Role definition IDs
-
 // SQL connection string using Entra ID Managed Identity auth
 var sqlConnectionString = 'Server=tcp:${sqlServerName}${az.environment().suffixes.sqlServerHostname},1433;Initial Catalog=${sqlDatabaseName};Authentication=Active Directory Managed Identity;Encrypt=True;TrustServerCertificate=False;'
 
@@ -148,3 +146,15 @@ output AZURE_SQL_SERVER_NAME string = sqlServer.outputs.resourceName
 
 @description('Webapp endpoint for azd')
 output AZURE_WEBAPP_URL string = 'https://${appService.outputs.defaultHostname}'
+
+@description('SQL database name for deployment hooks')
+output AZURE_SQL_DATABASE_NAME string = sqlServer.outputs.sqlDatabaseName
+
+@description('SQL server FQDN for deployment hooks')
+output AZURE_SQL_SERVER_FQDN string = sqlServer.outputs.sqlServerFqdn
+
+@description('App Service identity object ID for deployment hooks')
+output AZURE_APP_SERVICE_PRINCIPAL_ID string = appService.outputs.principalId
+
+@description('SQL Entra administrator object ID for deployment hooks')
+output AZURE_SQL_ADMIN_OBJECT_ID string = principalId

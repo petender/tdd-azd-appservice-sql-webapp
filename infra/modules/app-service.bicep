@@ -1,7 +1,7 @@
 // ============================================================================
 // App Service Module — App Service Plan + Web App
 // .NET 10 Linux web app with system-assigned managed identity,
-// Key Vault reference for SQL connection string, and App Insights telemetry.
+// passwordless SQL connection string, and App Insights telemetry.
 // ============================================================================
 
 @description('Name of the App Service Plan')

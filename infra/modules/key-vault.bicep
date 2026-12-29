@@ -1,6 +1,6 @@
 // ============================================================================
 // Key Vault Module — Secure secret storage with RBAC authorization
-// Stores the SQL connection string; App Service retrieves via Key Vault reference.
+// Optional secret storage; the SQL connection string uses managed identity.
 // ============================================================================
 
 @description('Key Vault name (max 24 chars)')
@@ -29,7 +29,7 @@ module keyVault 'br/public:avm/res/key-vault/vault:0.11.0' = {
     enableRbacAuthorization: true
     enablePurgeProtection: true
     enableSoftDelete: true
-    softDeleteRetentionInDays: 90
+    softDeleteRetentionInDays: 7
     sku: 'standard'
     diagnosticSettings: [
       {
