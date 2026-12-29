@@ -19,8 +19,8 @@ param tags object
 @description('Application Insights connection string for APM')
 param appInsightsConnectionString string
 
-@description('Key Vault secret URI for the SQL connection string')
-param sqlConnectionSecretUri string
+@description('Passwordless SQL connection string using managed identity')
+param sqlConnectionString string
 
 @description('Log Analytics workspace resource ID for diagnostic settings')
 param logAnalyticsWorkspaceResourceId string
@@ -62,13 +62,19 @@ module webApp 'br/public:avm/res/web/site:0.12.0' = {
       linuxFxVersion: 'DOTNETCORE|10.0'
       alwaysOn: true
       ftpsState: 'Disabled'
+      remoteDebuggingEnabled: false
       minTlsVersion: '1.2'
+      scmMinTlsVersion: '1.2'
       http20Enabled: true
     }
     appSettingsKeyValuePairs: {
       APPLICATIONINSIGHTS_CONNECTION_STRING: appInsightsConnectionString
-      ConnectionStrings__DefaultConnection: '@Microsoft.KeyVault(SecretUri=${sqlConnectionSecretUri})'
+      ConnectionStrings__DefaultConnection: sqlConnectionString
     }
+    basicPublishingCredentialsPolicies: [
+      { name: 'ftp', allow: false }
+      { name: 'scm', allow: false }
+    ]
     diagnosticSettings: [
       {
         workspaceResourceId: logAnalyticsWorkspaceResourceId
@@ -98,3 +104,4 @@ output principalId string = webApp.outputs.systemAssignedMIPrincipalId
 
 @description('App Service default hostname')
 output defaultHostname string = webApp.outputs.defaultHostname
+

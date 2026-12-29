@@ -38,6 +38,3 @@ app.MapRazorPages().WithStaticAssets();
 app.MapHealthChecks("/healthz");
 
 app.Run();
-
-
-app.Run();

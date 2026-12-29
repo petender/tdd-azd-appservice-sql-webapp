@@ -9,3 +9,7 @@ services:
     project: ./src/AppServiceSqlWebapp.Web
     host: appservice
     language: csharp
+hooks:
+  postdeploy:
+    shell: sh
+    run: ./scripts/configure-sql-access.sh

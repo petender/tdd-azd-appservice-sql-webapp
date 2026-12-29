@@ -48,7 +48,7 @@ azd up
 
 ## What is the demo scenario about?
 
-This scenario deploys a PaaS web application for a logistics company. An Azure App Service hosts a .NET 10 web application that provides CRUD operations for managing shipments, warehouses, and drivers. Azure SQL Database (Basic tier) stores the logistics data. Key Vault secures connection strings, Application Insights provides telemetry, and all resources send diagnostics to a Log Analytics Workspace. The entire architecture is serverless PaaS — no VMs, no IaaS.
+This scenario deploys a PaaS web application for a logistics company. An Azure App Service hosts a .NET 10 web application that provides CRUD operations for managing shipments, warehouses, and drivers. Azure SQL Database (Basic tier) stores the logistics data. Key Vault is deployed for secret storage; the app uses a passwordless managed-identity SQL connection, Application Insights provides telemetry, and all resources send diagnostics to a Log Analytics Workspace. The entire architecture is serverless PaaS — no VMs, no IaaS.
 
 ## 📋 Project Summary
 
